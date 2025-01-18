@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Questionário de Agentes de Campo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+        .container {
+            max-width: 600px;
+            margin: 50px auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        h1, h2 {
+            text-align: center;
+            color: #333;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .form-group input[type="text"],
+        .form-group input[type="email"],
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        .form-group input[type="radio"] {
+            margin-right: 10px;
+        }
+        .form-group textarea {
+            resize: vertical;
+            height: 100px;
+        }
+        .form-group button {
+            background-color: #4285f4;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .form-group button:hover {
+            background-color: #357ae8;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="form-container">
+        <h1>Questionário de Agentes de Campo</h1>
+        <form id="questionnaireForm">
+            <!-- Campo: Nome -->
+            <div class="form-group">
+                <label for="name">Nome: <span style="color: red;">*</span></label>
+                <input type="text" id="name" name="name" required>
+            </div>
+            <!-- Campo: Email -->
+            <div class="form-group">
+                <label for="email">Email: <span style="color: red;">*</span></label>
+                <input type="email" id="email" name="email" required>
+            </div>
+            <!-- Pergunta: Como tem sido trabalhar como agente de campo -->
+            <div class="form-group">
+                <label>Como tem sido trabalhar como agente de campo? <span style="color: red;">*</span></label>
+                <input type="radio" id="fieldGood" name="workExperience" value="Bom" required>
+                <label for="fieldGood">Bom</label><br>
+                <input type="radio" id="fieldBad" name="workExperience" value="Ruim">
+                <label for="fieldBad">Ruim</label><br>
+                <input type="radio" id="fieldNormal" name="workExperience" value="Normal">
+                <label for="fieldNormal">Normal</label><br>
+                <input type="radio" id="fieldOther" name="workExperience" value="Outro">
+                <label for="fieldOther">Outro</label>
+                <textarea id="workComments" class="hidden" name="workComments" placeholder="Escreva aqui..." required></textarea>
+            </div>
+            <!-- Pergunta: Quem é o seu supervisor? -->
+            <div class="form-group">
+                <label for="supervisor">Quem é o seu supervisor? <span style="color: red;">*</span></label>
+                <input type="text" id="supervisor" name="supervisor" required>
+            </div>
+            <!-- Pergunta: Como tem sido trabalhar com ele? -->
+            <div class="form-group">
+                <label for="supervisorExperience">Como tem sido trabalhar com ele? <span style="color: red;">*</span></label>
+                <textarea id="supervisorExperience" name="supervisorExperience" placeholder="Descreva aqui..." required></textarea>
+            </div>
+            <!-- Pergunta: Deixe aqui algumas recomendações -->
+            <div class="form-group">
+                <label for="recommendations">Deixe aqui algumas recomendações:</label>
+                <textarea id="recommendations" name="recommendations" placeholder="Escreva aqui..."></textarea>
+            </div>
+            <!-- Botão de envio -->
+            <div class="form-group">
+                <button type="submit">Enviar</button>
+            </div>
+        </form>
+    </div>
+    <div class="container hidden" id="success-message">
+        <h2>Obrigado por participar!</h2>
+        <p>O seu questionário foi enviado com sucesso. Agradecemos as suas respostas e recomendações.</p>
+    </div>
+
+    <script>
+        // Captura o formulário e adiciona evento de envio
+        document.getElementById('questionnaireForm').addEventListener('submit', function(event) {
+            event.preventDefault(); // Impede o envio padrão do formulário
+
+            // Validar se o campo "Outro" foi selecionado e está preenchido
+            const workExperience = document.querySelector('input[name="workExperience"]:checked');
+            const workComments = document.getElementById('workComments');
+
+            if (workExperience && workExperience.value === 'Outro') {
+                if (!workComments.value.trim()) {
+                    alert('Por favor, preencha o comentário para a opção "Outro".');
+                    workComments.focus();
+                    return;
+                }
+            }
+
+            // Captura os dados do formulário
+            const formData = {
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                workExperience: workExperience ? workExperience.value : '',
+                workComments: workComments ? workComments.value : '',
+                supervisor: document.getElementById('supervisor').value,
+                supervisorExperience: document.getElementById('supervisorExperience').value,
+                recommendations: document.getElementById('recommendations').value,
+            };
+
+            // Exibe os dados no console
+            console.log('Dados do formulário:', formData);
+
+            // Exibe mensagem de sucesso
+            document.getElementById('form-container').classList.add('hidden');
+            document.getElementById('success-message').classList.remove('hidden');
+        });
+
+        // Mostrar/ocultar campo de comentário para "Outro"
+        document.querySelectorAll('input[name="workExperience"]').forEach(function(radio) {
+            radio.addEventListener('change', function() {
+                const workComments = document.getElementById('workComments');
+                if (this.value === 'Outro') {
+                    workComments.classList.remove('hidden');
+                } else {
+                    workComments.classList.add('hidden');
+                    workComments.value = ''; // Limpa o campo se for ocultado
+                }
+            });
+        });
+    </script>
+</body>
+</html>
